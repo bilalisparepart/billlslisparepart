@@ -1,0 +1,75 @@
+name: bilalli_spare_part_manager
+description: "A high-utility, offline-first inventory management app for spare parts sellers."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State Management
+  provider: ^6.1.5
+
+  # Local Database (Offline-First)
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+
+  # Fonts (Bebas Neue + Inter)
+  google_fonts: ^8.0.0
+
+  # Utilities
+  intl: ^0.20.2         # Date & number formatting
+  uuid: ^4.5.2          # Generate unique IDs
+  share_plus: ^12.0.1   # Android share sheet (no permissions needed)
+
+  # Charts (for Analytics Dashboard)
+  fl_chart: ^1.1.1      # Pure Dart charts, no permissions needed
+
+  # Backup & Reports (Features 3 & 4)
+  file_picker: ^10.3.9  # File selection for backup import
+  pdf: ^3.11.3          # PDF generation for reports
+  printing: ^5.14.2     # Cross-platform PDF printing/sharing
+  path_provider: ^2.1.5 # Temporary file storage for exports
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  hive_generator: ^2.0.1
+  build_runner: ^2.4.13  # Kept at 2.4.x for hive_generator compatibility
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  image_path: "assets/images/logo.png"
+  android: true
+  ios: true
+  min_sdk_android: 21
+  # Adaptive icon (Android): logo as foreground, app theme color as background
+  adaptive_icon_background: "#0175C2"
+  adaptive_icon_foreground: "assets/images/logo.png"
+  remove_alpha_ios: true
+  background_color_ios: "#0175C2"
+  web:
+    generate: true
+    image_path: "assets/images/logo.png"
+    background_color: "#0175C2"
+    theme_color: "#0175C2"
+  windows:
+    generate: true
+    image_path: "assets/images/logo.png"
+    icon_size: 256
+  macos:
+    generate: true
+    image_path: "assets/images/logo.png"
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+
+  # Fonts are loaded via google_fonts package (no local files needed)

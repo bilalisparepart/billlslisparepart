@@ -1,0 +1,208 @@
+# ==============================================================================
+# FLUTTER PROJECT .GITIGNORE
+# Clean for GitHub Actions CI/CD - No personal information exposed
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# SYSTEM & EDITOR FILES (May contain local paths/usernames)
+# ------------------------------------------------------------------------------
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# Atom
+.atom/
+
+# Sublime Text
+*.sublime-workspace
+*.sublime-project
+
+# VSCode (uncomment if you want to exclude)
+# .vscode/
+
+# IntelliJ / Android Studio
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# JetBrains Rider
+.idea/
+
+# ------------------------------------------------------------------------------
+# FLUTTER/DART (Contains local paths with username)
+# ------------------------------------------------------------------------------
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+.packages
+pubspec.lock
+
+# Generated documentation
+**/doc/api/
+
+# Build outputs
+/build/
+**/build/
+/coverage/
+
+# Flutter version tracking (contains machine-specific info)
+# .metadata  # Uncomment if you want to exclude this
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# ------------------------------------------------------------------------------
+# ANDROID (Contains SDK paths with username)
+# ------------------------------------------------------------------------------
+/android/app/debug/
+/android/app/profile/
+/android/app/release/
+/android/local.properties
+/android/.gradle/
+/android/captures/
+/android/gradlew
+/android/gradlew.bat
+/android/gradle/wrapper/gradle-wrapper.jar
+**/android/**/GeneratedPluginRegistrant.java
+
+# Signing keys - NEVER commit these
+**/*.keystore
+**/*.jks
+**/key.properties
+
+# ==============================================================================
+# CI/CD GENERATED FILES - SENSITIVE
+# ==============================================================================
+# Keystore generation script outputs
+**/bilalli-release-key.jks
+**/bilalli-keystore-base64.txt
+**/keystore-base64.txt
+
+# Any base64 encoded files (may contain secrets)
+**/*-base64.txt
+**/*.base64
+
+# Native build artifacts
+**/.cxx/
+**/CMakeFiles/
+**/cmake-build-*/
+
+# ------------------------------------------------------------------------------
+# iOS (Contains local paths with username)
+# ------------------------------------------------------------------------------
+**/ios/Flutter/.last_build_id
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/ephemeral/
+**/ios/.symlinks/
+**/ios/Pods/
+**/ios/Podfile.lock
+**/ios/Runner/GeneratedPluginRegistrant.*
+**/ios/**/*.mode1v3
+**/ios/**/*.mode2v3
+**/ios/**/*.moved-aside
+**/ios/**/*.pbxuser
+**/ios/**/*.perspectivev3
+**/ios/**/project.xcworkspace/
+**/ios/**/xcuserdata/
+**/ios/**/.sconsign.dblite
+**/ios/DerivedData/
+
+# ------------------------------------------------------------------------------
+# macOS (Contains local paths with username)
+# ------------------------------------------------------------------------------
+**/macos/Flutter/ephemeral/
+**/macos/Flutter/GeneratedPluginRegistrant.swift
+**/macos/Pods/
+**/macos/Podfile.lock
+**/macos/**/*.xcuserdata
+
+# ------------------------------------------------------------------------------
+# LINUX (May contain local paths)
+# ------------------------------------------------------------------------------
+**/linux/flutter/generated_plugin_registrant.cc
+**/linux/flutter/generated_plugin_registrant.h
+**/linux/flutter/generated_plugins.cmake
+
+# ------------------------------------------------------------------------------
+# WINDOWS (Contains local paths with username)
+# ------------------------------------------------------------------------------
+**/windows/flutter/generated_plugin_registrant.cc
+**/windows/flutter/generated_plugin_registrant.h
+**/windows/flutter/generated_plugins.cmake
+**/windows/flutter/ephemeral/
+
+# ------------------------------------------------------------------------------
+# WEB
+# ------------------------------------------------------------------------------
+**/web/.last_build_id
+
+# ------------------------------------------------------------------------------
+# VERSION CONTROL & BUILD SYSTEMS
+# ------------------------------------------------------------------------------
+.svn/
+.swiftpm/
+migrate_working_dir/
+.build/
+.buildlog/
+.history
+
+# ------------------------------------------------------------------------------
+# SENSITIVE/PERSONAL DATA - NEVER COMMIT
+# ------------------------------------------------------------------------------
+# Environment files (may contain API keys, secrets)
+.env
+.env.*
+*.env
+!.env.example
+
+# Credentials
+credentials.json
+service-account.json
+**/secrets/
+**/private/
+
+# Local configuration overrides
+*.local
+*.local.*
+
+# documetations
+documentations/ 
+
+
+# ------------------------------------------------------------------------------
+# BACKUP & TEMPORARY FILES
+# ------------------------------------------------------------------------------
+*.bak
+*.tmp
+*.temp
+*~
+\#*\#
+
+# ------------------------------------------------------------------------------
+# TEST & COVERAGE
+# ------------------------------------------------------------------------------
+coverage/
+.test_coverage/
+*.lcov
+
+# ------------------------------------------------------------------------------
+# HIVE DATABASE FILES (User data - should not be in repo)
+# ------------------------------------------------------------------------------
+**/*.hive
+**/*.lock

@@ -1,0 +1,287 @@
+# ==============================================================================
+# GITHUB ACTIONS WORKFLOW: Android Release Build (Signed APK & AAB)
+# ==============================================================================
+# This workflow automatically builds signed APK and AAB files for every push.
+# All sensitive data is handled via GitHub Secrets only.
+#
+# REQUIRED GITHUB SECRETS:
+#   - BILALLI_KEYSTORE_BASE64     : Base64-encoded keystore file (.jks)
+#   - BILALLI_KEYSTORE_PASSWORD   : Password for the keystore
+#   - BILALLI_KEY_ALIAS           : Alias of the key in the keystore
+#   - BILALLI_KEY_PASSWORD        : Password for the key alias
+# ==============================================================================
+
+name: Android Release Build
+
+on:
+  push:
+    branches:
+      - main
+      - master
+      - develop
+      - 'release/**'
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+    # Allows manual triggering from GitHub Actions UI
+
+# Prevent concurrent builds on the same branch
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.38.7'
+  JAVA_VERSION: '17'
+
+jobs:
+  build:
+    name: Build Signed APK & AAB
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      # ==================================
+      # 1. CHECKOUT REPOSITORY
+      # ==================================
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      # ==================================
+      # 2. SETUP JAVA JDK
+      # ==================================
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      # ==================================
+      # 3. SETUP FLUTTER
+      # ==================================
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: 'stable'
+          cache: true
+
+      # ==================================
+      # 4. VERIFY FLUTTER INSTALLATION
+      # ==================================
+      - name: Verify Flutter installation
+        run: |
+          flutter --version
+          flutter doctor -v
+
+      # ==================================
+      # 5. GET FLUTTER DEPENDENCIES
+      # ==================================
+      - name: Get Flutter dependencies
+        run: flutter pub get
+
+      # ==================================
+      # 6. VALIDATE SECRETS ARE SET
+      # ==================================
+      - name: Validate secrets
+        env:
+          BILALLI_KEYSTORE_BASE64: ${{ secrets.BILALLI_KEYSTORE_BASE64 }}
+          BILALLI_KEYSTORE_PASSWORD: ${{ secrets.BILALLI_KEYSTORE_PASSWORD }}
+          BILALLI_KEY_ALIAS: ${{ secrets.BILALLI_KEY_ALIAS }}
+          BILALLI_KEY_PASSWORD: ${{ secrets.BILALLI_KEY_PASSWORD }}
+        run: |
+          echo "Validating required secrets are set..."
+          MISSING_SECRETS=0
+          
+          if [ -z "$BILALLI_KEYSTORE_BASE64" ]; then
+            echo "✗ BILALLI_KEYSTORE_BASE64 is not set"
+            MISSING_SECRETS=1
+          else
+            echo "✓ BILALLI_KEYSTORE_BASE64 is set"
+          fi
+          
+          if [ -z "$BILALLI_KEYSTORE_PASSWORD" ]; then
+            echo "✗ BILALLI_KEYSTORE_PASSWORD is not set"
+            MISSING_SECRETS=1
+          else
+            echo "✓ BILALLI_KEYSTORE_PASSWORD is set"
+          fi
+          
+          if [ -z "$BILALLI_KEY_ALIAS" ]; then
+            echo "✗ BILALLI_KEY_ALIAS is not set"
+            MISSING_SECRETS=1
+          else
+            echo "✓ BILALLI_KEY_ALIAS is set"
+          fi
+          
+          if [ -z "$BILALLI_KEY_PASSWORD" ]; then
+            echo "✗ BILALLI_KEY_PASSWORD is not set"
+            MISSING_SECRETS=1
+          else
+            echo "✓ BILALLI_KEY_PASSWORD is set"
+          fi
+          
+          if [ $MISSING_SECRETS -eq 1 ]; then
+            echo ""
+            echo "ERROR: One or more required secrets are missing!"
+            echo "Please add the following secrets to your repository:"
+            echo "  Settings > Secrets and variables > Actions > New repository secret"
+            echo ""
+            echo "Required secrets:"
+            echo "  - BILALLI_KEYSTORE_BASE64"
+            echo "  - BILALLI_KEYSTORE_PASSWORD"
+            echo "  - BILALLI_KEY_ALIAS"
+            echo "  - BILALLI_KEY_PASSWORD"
+            exit 1
+          fi
+          
+          echo "✓ All required secrets are set"
+
+      # ==================================
+      # 7. DECODE KEYSTORE FROM BASE64
+      # ==================================
+      # The keystore is stored as base64 in GitHub Secrets.
+      # We decode it at runtime and delete it after the build.
+      - name: Decode Keystore
+        env:
+          BILALLI_KEYSTORE_BASE64: ${{ secrets.BILALLI_KEYSTORE_BASE64 }}
+        run: |
+          echo "Decoding keystore from base64..."
+          echo "$BILALLI_KEYSTORE_BASE64" | base64 --decode > android/app/bilalli-release-key.jks
+          
+          # Verify file was created and has content
+          if [ -f "android/app/bilalli-release-key.jks" ]; then
+            FILESIZE=$(stat -f%z "android/app/bilalli-release-key.jks" 2>/dev/null || stat --printf="%s" "android/app/bilalli-release-key.jks" 2>/dev/null)
+            if [ "$FILESIZE" -gt 0 ]; then
+              echo "✓ Keystore file created ($FILESIZE bytes)"
+            else
+              echo "✗ Keystore file is empty - check BILALLI_KEYSTORE_BASE64 secret"
+              exit 1
+            fi
+          else
+            echo "✗ Failed to create keystore file"
+            exit 1
+          fi
+
+      # ==================================
+      # 8. CREATE KEY.PROPERTIES FILE
+      # ==================================
+      # This file is used by Gradle to sign the release build.
+      # It references the decoded keystore and secrets.
+      - name: Create key.properties
+        env:
+          BILALLI_KEYSTORE_PASSWORD: ${{ secrets.BILALLI_KEYSTORE_PASSWORD }}
+          BILALLI_KEY_ALIAS: ${{ secrets.BILALLI_KEY_ALIAS }}
+          BILALLI_KEY_PASSWORD: ${{ secrets.BILALLI_KEY_PASSWORD }}
+        run: |
+          echo "Creating key.properties file..."
+          echo "storePassword=$BILALLI_KEYSTORE_PASSWORD" > android/key.properties
+          echo "keyPassword=$BILALLI_KEY_PASSWORD" >> android/key.properties
+          echo "keyAlias=$BILALLI_KEY_ALIAS" >> android/key.properties
+          echo "storeFile=bilalli-release-key.jks" >> android/key.properties
+          echo "✓ key.properties file created"
+          echo "  Lines in key.properties: $(wc -l < android/key.properties)"
+
+      # ==================================
+      # 9. BUILD RELEASE APK (SIGNED)
+      # ==================================
+      - name: Build Release APK
+        run: |
+          echo "Building signed release APK..."
+          flutter build apk --release --no-tree-shake-icons
+          echo "✓ APK build completed"
+
+      # ==================================
+      # 10. BUILD RELEASE AAB (SIGNED)
+      # ==================================
+      - name: Build Release AAB
+        run: |
+          echo "Building signed release AAB..."
+          flutter build appbundle --release --no-tree-shake-icons
+          echo "✓ AAB build completed"
+
+      # ==================================
+      # 11. VERIFY BUILDS ARE RELEASE MODE
+      # ==================================
+      - name: Verify release builds
+        run: |
+          echo "Verifying APK exists..."
+          if [ -f "build/app/outputs/flutter-apk/app-release.apk" ]; then
+            echo "✓ APK found: build/app/outputs/flutter-apk/app-release.apk"
+            ls -lh build/app/outputs/flutter-apk/app-release.apk
+          else
+            echo "✗ APK not found!"
+            exit 1
+          fi
+          
+          echo "Verifying AAB exists..."
+          if [ -f "build/app/outputs/bundle/release/app-release.aab" ]; then
+            echo "✓ AAB found: build/app/outputs/bundle/release/app-release.aab"
+            ls -lh build/app/outputs/bundle/release/app-release.aab
+          else
+            echo "✗ AAB not found!"
+            exit 1
+          fi
+
+      # ==================================
+      # 12. CLEANUP SENSITIVE FILES
+      # ==================================
+      # Remove keystore and key.properties after build
+      - name: Cleanup sensitive files
+        if: always()
+        run: |
+          echo "Cleaning up sensitive files..."
+          rm -f android/app/bilalli-release-key.jks
+          rm -f android/key.properties
+          echo "✓ Sensitive files removed"
+
+      # ==================================
+      # 13. GET VERSION INFO
+      # ==================================
+      - name: Get version info
+        id: version
+        run: |
+          VERSION=$(grep 'version:' pubspec.yaml | head -1 | sed 's/version: //' | tr -d ' ')
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "App version: $VERSION"
+
+      # ==================================
+      # 14. UPLOAD APK ARTIFACT
+      # ==================================
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bilalli-spare-part-manager-apk-v${{ steps.version.outputs.version }}
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
+          if-no-files-found: error
+
+      # ==================================
+      # 15. UPLOAD AAB ARTIFACT
+      # ==================================
+      - name: Upload AAB Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bilalli-spare-part-manager-aab-v${{ steps.version.outputs.version }}
+          path: build/app/outputs/bundle/release/app-release.aab
+          retention-days: 30
+          if-no-files-found: error
+
+      # ==================================
+      # 16. BUILD SUMMARY
+      # ==================================
+      - name: Build Summary
+        run: |
+          echo ""
+          echo "=============================================="
+          echo "       BUILD COMPLETED SUCCESSFULLY          "
+          echo "=============================================="
+          echo "App Version: ${{ steps.version.outputs.version }}"
+          echo "APK: bilalli-spare-part-manager-apk-v${{ steps.version.outputs.version }}"
+          echo "AAB: bilalli-spare-part-manager-aab-v${{ steps.version.outputs.version }}"
+          echo "=============================================="

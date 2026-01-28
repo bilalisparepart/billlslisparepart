@@ -1,0 +1,59 @@
+# ==============================================================================
+# ANDROID .GITIGNORE
+# Excludes all files that may contain personal/local information
+# ==============================================================================
+
+# Gradle wrapper (will be downloaded by GitHub Actions)
+gradle-wrapper.jar
+
+# Gradle cache and build files
+/.gradle/
+/build/
+/app/build/
+
+# Captures (Android Studio debugging)
+/captures/
+
+# Gradle scripts (will be regenerated)
+/gradlew
+/gradlew.bat
+
+# Local properties (CONTAINS LOCAL SDK PATHS WITH USERNAME)
+local.properties
+
+# Generated plugin registration
+GeneratedPluginRegistrant.java
+
+# Native build artifacts
+.cxx/
+CMakeFiles/
+
+# Build outputs
+/app/debug/
+/app/profile/
+/app/release/
+
+# ==============================================================================
+# SIGNING KEYS - NEVER COMMIT (Security Critical)
+# ==============================================================================
+key.properties
+**/*.keystore
+**/*.jks
+**/*.p12
+**/*.pem
+**/upload-keystore.jks
+**/release-keystore.jks
+
+# ==============================================================================
+# IDE FILES
+# ==============================================================================
+*.iml
+.idea/
+local.properties
+
+# ==============================================================================
+# LOGS & TEMPORARY FILES
+# ==============================================================================
+*.log
+*.tmp
+*.bak
